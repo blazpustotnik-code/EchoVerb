@@ -1,0 +1,31 @@
+name: Build EchoVerb VST3 (Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout EchoVerb
+        uses: actions/checkout@v4
+
+      - name: Download JUCE framework
+        shell: pwsh
+        run: git clone --depth 1 --branch 8.0.6 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure x64 Release build
+        run: cmake -B build -S . -A x64
+
+      - name: Compile VST3
+        run: cmake --build build --config Release --target EchoVerb_VST3
+
+      - name: Upload VST3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoVerb-Windows-x64-VST3
+          path: build/EchoVerb_artefacts/Release/VST3/EchoVerb.vst3
+          if-no-files-found: error
+          compression-level: 9
